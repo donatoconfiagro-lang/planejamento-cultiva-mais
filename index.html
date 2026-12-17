@@ -323,7 +323,7 @@ function mostrarErro(msg){
 }
 document.getElementById('btEntrar').onclick = entrar;
 document.getElementById('senha').onkeydown = e => { if (e.key === 'Enter') entrar(); };
-document.getElementById('sair').onclick = sair;
+document.getElementById('btSair').onclick = sair;
 
 async function sair(){
   await sb.auth.signOut();
@@ -523,7 +523,7 @@ function desenhaCarteira(){
   for (const [cid, clis] of Object.entries(porCons)){
     if (LIDER){
       const nome = (ITENS.find(i => i.consultor_id == cid) || {}).consultor_nome || '—';
-      html += `<tr style="background:rgba(227,178,60,.06)"><td colspan="6"
+      html += `<tr style="background:rgba(227,178,60,.06)"><td colspan="7"
         style="font-weight:750;color:var(--gold);font-size:13px">${curto(nome)}
         <span style="color:var(--faint);font-weight:500;font-size:11px"> ·
         ${clis.length} clientes</span></td></tr>`;
@@ -545,8 +545,9 @@ function desenhaCarteira(){
         <td class="n" style="color:var(--faint)">${brl(f26)}</td>
         <td class="n"><b>${brl(v)}</b></td>
         <td class="n"><span class="delta ${d==null?'z':(d>=0?'p':'n')}">
-          ${d==null?'—':(d>=0?'+':'')+pct(d)}</span>
-          ${edit?`<button class="b sm" data-add="${c.id}" style="margin-left:6px">+</button>`:''}</td>
+          ${d==null?'—':(d>=0?'+':'')+pct(d)}</span></td>
+        <td class="n">${edit?`<button class="b sm" data-add="${c.id}"
+          title="incluir produto">+</button>`:''}</td>
       </tr>`;
       if (ab){
         for (const i of its){
@@ -565,10 +566,11 @@ function desenhaCarteira(){
             <td class="n">${brl(i.valor)}</td>
             <td class="n"><span class="delta ${dq==null?'z':(dq>=0?'p':'n')}">
               ${dq==null?'—':(dq>=0?'+':'')+pct(dq,0)}</span></td>
+            <td class="n">${edit?`<button class="x" data-del="${i.id}" title="excluir do plano">×</button>`:''}</td>
           </tr>`;
         }
         if (!its.length){
-          html += `<tr class="sub"><td colspan="6" style="color:var(--faint)">
+          html += `<tr class="sub"><td colspan="7" style="color:var(--faint)">
             Nenhum produto no plano — use + para incluir.</td></tr>`;
         }
       }
@@ -577,11 +579,13 @@ function desenhaCarteira(){
   const dt = tF ? (tV/tF-1)*100 : 0;
   tb.innerHTML = `<thead><tr><th>Cliente / produto · safra</th>
     <th class="n">Qtd 2026</th><th class="n">Qtd 2027</th>
-    <th class="n">Fat 2026</th><th class="n">Valor 2027</th><th class="n">Δ</th></tr></thead>
+    <th class="n">Fat 2026</th><th class="n">Valor 2027</th><th class="n">Δ</th>
+    <th class="n" style="width:34px"></th></tr></thead>
     <tbody>${html}</tbody>
     <tfoot><tr><td>Total</td><td class="n">${num(tQ26)}</td><td class="n">${num(tQ)}</td>
       <td class="n">${brl(tF)}</td><td class="n">${brl(tV)}</td>
-      <td class="n"><span class="delta ${dt>=0?'p':'n'}">${dt>=0?'+':''}${pct(dt)}</span></td>
+      <td class="n"><span class="delta ${dt>=0?'p':'n'}">${dt>=0?'+':' '}${pct(dt)}</span></td>
+      <td></td>
     </tr></tfoot>`;
 
   tb.querySelectorAll('tr.cli').forEach(tr=>{
@@ -598,6 +602,9 @@ function desenhaCarteira(){
   tb.querySelectorAll('[data-item]').forEach(inp=>{
     inp.onclick = e=>e.stopPropagation();
     inp.onchange = ()=> salvarItem(inp);
+  });
+  tb.querySelectorAll('[data-del]').forEach(b=>{
+    b.onclick = e=>{ e.stopPropagation(); excluir(Number(b.dataset.del)); };
   });
 }
 
@@ -653,14 +660,19 @@ function renderModal(termo){
   const t = termo.toLowerCase();
   const lista = CATALOGO.filter(x => !jaTem.has(x.produto_id))
     .filter(x => !t || (x.nome+' '+x.fornecedor+' '+x.cultura+' '+x.grupo).toLowerCase().includes(t))
+    // produto sem venda em 2026 nao tem preco: entra no fim da lista, marcado
+    .sort((a,b)=> (a.preco_medio>0?0:1) - (b.preco_medio>0?0:1))
     .slice(0, 80);
   document.getElementById('modalLista').innerHTML = lista.length ? lista.map(x=>`
     <div class="item" data-p="${x.produto_id}">
       <div><div class="nm">${x.nome.replace(/ - REV\d+$/,'')}</div>
         <div class="meta">${x.fornecedor||'—'} · ${x.cultura||'s/ cultura'} · ${x.grupo||'—'}</div></div>
-      <div class="dir">${brl(x.preco_medio)}/un
-        <div style="font-size:10px;color:var(--faint)">média ${num(x.volume_medio)} un
-        em ${x.n_clientes} cliente${x.n_clientes!=1?'s':''}</div></div>
+      <div class="dir">${x.preco_medio>0
+          ? brl(x.preco_medio)+'/un'
+          : '<span class="pill neu" title="sem venda em 2026 no preço do histórico">sem preço 2026</span>'}
+        <div style="font-size:10px;color:var(--faint)">${x.volume_total>0
+          ? 'média '+num(x.volume_medio)+' un em '+x.n_clientes+' cliente'+(x.n_clientes!=1?'s':'')
+          : 'nunca vendido em 2026'}</div></div>
     </div>`).join('')
     : '<div class="carregando">Nenhum produto encontrado</div>';
   document.querySelectorAll('#modalLista .item').forEach(el=>{
@@ -670,7 +682,11 @@ function renderModal(termo){
 
 async function incluir(produtoId){
   const cat = CATALOGO.find(x => x.produto_id === produtoId);
-  const sug = Math.max(1, Math.round(Number(cat.volume_medio || 0) * 0.30));
+  // sem venda em 2026 nao ha volume medio; 10 embalagens e um ponto de partida
+  // para o consultor ajustar, em vez de entrar com 1 e o valor quase zerado
+  const sug = cat.volume_medio > 0
+    ? Math.max(1, Math.round(Number(cat.volume_medio) * 0.30))
+    : 10;
   const { error } = await sb.from('plano_itens').insert({
     cliente_id: modalClienteId, produto_id: produtoId,
     volume: sug, situacao: 'incluido',
@@ -678,6 +694,44 @@ async function incluir(produtoId){
   document.getElementById('modal').hidden = true;
   if (error){ alert('Não foi possível incluir: ' + error.message); return; }
   Abertos.add(modalClienteId);
+  await recarregarItens();
+  // produto sem preco no historico precisa do preco digitado, senao fica R$ 0
+  if (!(cat.preco_medio > 0)){
+    const it = ITENS.filter(i => i.cliente_id === modalClienteId &&
+                                 i.produto_id === produtoId).pop();
+    if (it) setTimeout(()=> pedePreco(it), 300);
+  }
+}
+
+/* O valor do item e volume x preco, e o preco vem do historico de 2026 (ou 2025).
+   Produto que o cliente nunca comprou nao tem esse preco: grava no proprio item. */
+async function pedePreco(it){
+  const nome = (it.produto_nome || '').replace(/ - REV\d+$/, '');
+  const v = prompt(`"${nome}" não tem preço no histórico deste cliente.\n\n` +
+                   `Qual o preço por embalagem? (só números, ex: 6386,18)\n` +
+                   `Sem isso o item fica valendo R$ 0 no plano.`);
+  if (v == null) return;
+  const p = Number(String(v).replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''));
+  if (!p || p <= 0) return;
+  const { error } = await sb.from('plano_itens')
+    .update({ preco_unit: p }).eq('id', it.id);
+  if (error){ alert('Não foi possível salvar o preço: ' + error.message); return; }
+  await recarregarItens();
+}
+
+/* Exclusao = soft delete (situacao 'excluido'). A view filtra esses itens, entao
+   o produto sai do plano e do total, mas o registro continua no banco e da para
+   voltar. DELETE fisico perderia o historico de quem tirou o que. */
+async function excluir(id){
+  const it = ITENS.find(i => i.id === id);
+  if (!it) return;
+  const nome = (it.produto_nome || '').replace(/ - REV\d+$/, '');
+  if (!confirm(`Excluir "${nome}" do plano de ${it.cliente_nome}?\n\n` +
+               `Qtd 2027: ${num(it.volume)} embalagens · ${brl(it.valor)}.\n` +
+               `Dá para reverter depois pelo histórico do cliente.`)) return;
+  const { error } = await sb.from('plano_itens')
+    .update({ situacao: 'excluido' }).eq('id', id);
+  if (error){ alert('Não foi possível excluir: ' + error.message); return; }
   await recarregarItens();
 }
 
