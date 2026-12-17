@@ -753,10 +753,11 @@ async function excluir(id){
   const nome = (it.produto_nome || '').replace(/ - REV\d+$/, '');
   if (!confirm(`Excluir "${nome}" do plano de ${it.cliente_nome}?\n\n` +
                `Qtd 2027: ${num(it.volume)} embalagens · ${brl(it.valor)}.\n` +
-               `Dá para reverter depois pelo histórico do cliente.`)) return;
+               `Ele fica na lista de excluídos, com botão para voltar.`)) return;
   const { error } = await sb.from('plano_itens')
     .update({ situacao: 'excluido' }).eq('id', id);
   if (error){ alert('Não foi possível excluir: ' + error.message); return; }
+  await carregarExcluidos();
   await recarregarItens();
 }
 
