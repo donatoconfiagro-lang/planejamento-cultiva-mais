@@ -481,7 +481,7 @@ function desenhaKpis(){
   const cr = fat ? (val/fat-1)*100 : 0;
   const meta = 43000000;
   const myMeta = LIDER ? meta : meus.reduce((s,i)=>s+Number(i.valor||0),0);
-  const falta = LIDER ? meta - val : 0;
+  const falta = LIDER ? meta - val : 0;   // negativo = passou da meta
   document.getElementById('kpis').innerHTML = `
     <div class="k r"><div class="r">Faturado 2026</div><div class="v">${brl(fat)}</div>
       <div class="d">${CLIENTES.length} clientes</div></div>
@@ -493,7 +493,8 @@ function desenhaKpis(){
       <div class="d"><span class="delta ${cr>=0?'p':'n'}">${cr>=0?'+':''}${pct(cr)}</span> vs 2026</div></div>
     <div class="k b"><div class="r">${LIDER?'Meta da empresa':'Meu plano'}</div>
       <div class="v">${brl(LIDER?meta:myMeta)}</div>
-      <div class="d">${LIDER?(Math.abs(falta)<1000?'atingida':'falta '+brl(falta)):'editável abaixo'}</div></div>`;
+      <div class="d">${LIDER?(Math.abs(falta)<1000?'atingida':(falta>0?'falta '+brl(falta):'supera em '+brl(-falta))):'editável abaixo'}</div></div>`;
+  // plano acima da meta: mostrar quanto PASSA, nao quanto falta
 }
 
 function mesPill(meses){
