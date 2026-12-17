@@ -562,7 +562,9 @@ function desenhaCarteira(){
             <td class="n">${edit
               ? `<input class="num" data-item="${i.id}" value="${qv.toFixed(1)}">`
               : num(qv)}</td>
-            <td class="n">${brl(i.preco_unit)}</td>
+            <td class="n">${edit
+              ? `<input class="num prc" data-preco="${i.id}" value="${Number(i.preco_unit||0).toFixed(2)}">`
+              : brl(i.preco_unit)}</td>
             <td class="n">${brl(i.valor)}</td>
             <td class="n"><span class="delta ${dq==null?'z':(dq>=0?'p':'n')}">
               ${dq==null?'—':(dq>=0?'+':'')+pct(dq,0)}</span></td>
@@ -605,6 +607,10 @@ function desenhaCarteira(){
   });
   tb.querySelectorAll('[data-del]').forEach(b=>{
     b.onclick = e=>{ e.stopPropagation(); excluir(Number(b.dataset.del)); };
+  });
+  tb.querySelectorAll('[data-preco]').forEach(inp=>{
+    inp.onclick = e=>e.stopPropagation();
+    inp.onchange = ()=> salvarPreco(inp);
   });
 }
 
@@ -687,15 +693,19 @@ async function incluir(produtoId){
   const sug = cat.volume_medio > 0
     ? Math.max(1, Math.round(Number(cat.volume_medio) * 0.30))
     : 10;
+  // O preco do historico e por CLIENTE. Produto que este cliente nunca comprou
+  // nao tem preco proprio, e o item entraria valendo R$ 0. Grava o preco medio
+  // do catalogo como ponto de partida; o consultor ajusta na propria linha.
   const { error } = await sb.from('plano_itens').insert({
     cliente_id: modalClienteId, produto_id: produtoId,
     volume: sug, situacao: 'incluido',
+    preco_unit: cat.preco_medio > 0 ? cat.preco_medio : null,
   });
   document.getElementById('modal').hidden = true;
   if (error){ alert('Não foi possível incluir: ' + error.message); return; }
   Abertos.add(modalClienteId);
   await recarregarItens();
-  // produto sem preco no historico precisa do preco digitado, senao fica R$ 0
+  // nem o catalogo tem preco: produto nunca vendido em 2026, pergunta na hora
   if (!(cat.preco_medio > 0)){
     const it = ITENS.filter(i => i.cliente_id === modalClienteId &&
                                  i.produto_id === produtoId).pop();
@@ -716,6 +726,21 @@ async function pedePreco(it){
   const { error } = await sb.from('plano_itens')
     .update({ preco_unit: p }).eq('id', it.id);
   if (error){ alert('Não foi possível salvar o preço: ' + error.message); return; }
+  await recarregarItens();
+}
+
+/* Preco editavel na linha: e o preco da negociacao, nao do historico. */
+async function salvarPreco(inp){
+  const id = Number(inp.dataset.preco);
+  const p = Number(String(inp.value).replace(/\./g,'').replace(',','.')
+                          .replace(/[^\d.]/g,'')) || 0;
+  inp.classList.add('salvando');
+  const { error } = await sb.from('plano_itens')
+    .update({ preco_unit: p || null }).eq('id', id);
+  inp.classList.remove('salvando');
+  if (error){ alert('Não foi possível salvar o preço: ' + error.message); return; }
+  inp.classList.add('salvo');
+  setTimeout(()=>inp.classList.remove('salvo'), 900);
   await recarregarItens();
 }
 
