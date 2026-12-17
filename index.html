@@ -221,6 +221,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
 
   <section id="t-carteira">
     <div id="avisoEdit"></div>
+    <div id="blocoExcluidos"></div>
     <div class="card">
       <div class="hd"><h3 id="titCarteira">Carteira</h3>
         <div class="lg">Clique no cliente para abrir os produtos</div></div>
@@ -295,6 +296,7 @@ let CLIENTES = [];      // clientes da carteira (ou todos, se lideranca)
 let ITENS = [];         // linha de v_plano_valor
 let CATALOGO = [];
 let HIST = [];
+let EXCLUIDOS = [];     // itens tirados do plano, para poder voltar
 const Abertos = new Set();
 const Alterados = new Set();
 let gS = null;          // grafico de safra (declarado antes do uso)
@@ -426,14 +428,16 @@ async function carregar(){
   document.getElementById('tbCarteira').innerHTML =
     '<tbody><tr><td class="carregando">Carregando…</td></tr></tbody>';
 
-  const [rStatus, cli, itens] = await Promise.all([
+  const [rStatus, cli, itens, excl] = await Promise.all([
     sb.from('plano_status').select('status,prazo,observacao').eq('id',1).maybeSingle(),
     buscarTudo('clientes', 'id,codigo,nome,consultor_id', 'nome'),
     buscarTudo('v_plano_valor', '*', 'id'),
+    buscarTudo('v_plano_excluido', '*', 'atualizado_em'),
   ]);
   if (rStatus.data) PLANO = rStatus.data;
   CLIENTES = cli;
   ITENS = itens;
+  EXCLUIDOS = excl || [];
   HIST = [];
 
   desenhaTudo();
@@ -612,6 +616,41 @@ function desenhaCarteira(){
     inp.onclick = e=>e.stopPropagation();
     inp.onchange = ()=> salvarPreco(inp);
   });
+  desenhaExcluidos();
+}
+
+/* Itens tirados do plano. Sem essa lista o "×" seria uma porta sem volta:
+   o registro continua no banco justamente para poder voltar. */
+function desenhaExcluidos(){
+  const box = document.getElementById('blocoExcluidos');
+  if (!EXCLUIDOS.length || !podeEditar()){ box.innerHTML = ''; return; }
+  const total = EXCLUIDOS.reduce((s,i)=>s+Number(i.valor||0),0);
+  box.innerHTML = `<div class="aviso" style="border-color:rgba(255,255,255,.10)">
+    <b>${EXCLUIDOS.length} produto${EXCLUIDOS.length>1?'s':''} fora do plano</b>
+    · ${brl(total)} — clique <b>↺</b> para voltar.
+    <div style="margin-top:9px;display:flex;flex-wrap:wrap;gap:7px">
+    ${EXCLUIDOS.map(i=>`
+      <button class="b sm" data-voltar="${i.id}" title="voltar ao plano">
+        ↺ ${(i.produto_nome||'').replace(/ - REV\d+$/,'').slice(0,34)}
+        <span style="color:var(--faint)">· ${curto(i.cliente_nome)} · ${brl(i.valor)}</span>
+      </button>`).join('')}
+    </div></div>`;
+  box.querySelectorAll('[data-voltar]').forEach(b=>{
+    b.onclick = ()=> voltar(Number(b.dataset.voltar));
+  });
+}
+
+async function voltar(id){
+  const { error } = await sb.from('plano_itens')
+    .update({ situacao: 'plano' }).eq('id', id);
+  if (error){ alert('Não foi possível voltar: ' + error.message); return; }
+  await carregarExcluidos();
+  await recarregarItens();
+}
+
+async function carregarExcluidos(){
+  if (!podeEditar()){ EXCLUIDOS = []; return; }
+  EXCLUIDOS = await buscarTudo('v_plano_excluido', '*', 'atualizado_em');
 }
 
 /* ---------------- gravar ---------------- */
