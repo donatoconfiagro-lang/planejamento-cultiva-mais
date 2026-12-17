@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejamento 2027 — Cultiva +</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1512; --card:#172019; --card-hi:#1D2721; --line:#2A362E; --line-soft:#212B24;
+  --text:#F2F0E6; --dim:#A7B0A4; --faint:#6C766D;
+  --gold:#E3B23C; --gold-soft:rgba(227,178,60,.14);
+  --green:#46A46B; --green-soft:rgba(70,164,107,.14);
+  --blue:#6C9BF5; --blue-soft:rgba(108,155,245,.14);
+  --danger:#E0604A; --danger-soft:rgba(224,96,74,.14);
+  --warn:#D9A243; --warn-soft:rgba(217,162,67,.14);
+  --r:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1340px;margin:0 auto;padding:26px 22px 90px}
+
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login .box{width:100%;max-width:400px}
+.login .marca{font-family:'Big Shoulders Display',sans-serif;font-size:15px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.login h1{font-family:'Big Shoulders Display',sans-serif;font-size:42px;line-height:.96;
+  letter-spacing:-.5px;margin-bottom:8px}
+.login .s{color:var(--dim);font-size:13.5px;margin-bottom:26px}
+.campo{margin-bottom:12px}
+.campo label{display:block;font-size:10px;font-weight:750;letter-spacing:.9px;
+  text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.campo input{width:100%;background:var(--card-hi);border:1px solid var(--line);
+  border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;padding:12px 14px}
+.campo input:focus{outline:none;border-color:var(--gold)}
+.bt{width:100%;background:var(--gold);color:#1A1408;border:none;border-radius:10px;
+  font-family:inherit;font-size:14.5px;font-weight:700;padding:13px;cursor:pointer;
+  transition:.15s;margin-top:6px}
+.bt:hover{filter:brightness(1.08)}
+.bt:disabled{opacity:.45;cursor:not-allowed}
+.erro{background:var(--danger-soft);border:1px solid rgba(224,96,74,.35);border-radius:9px;
+  padding:10px 13px;font-size:12.5px;color:#F0B5A8;margin-bottom:12px}
+
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.topo h1{font-family:'Big Shoulders Display',sans-serif;font-size:27px;letter-spacing:-.3px}
+.topo .quem{font-size:12px;color:var(--faint)}
+.topo .quem b{color:var(--gold);font-weight:650}
+.topo .acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.b{background:var(--card-hi);border:1px solid var(--line);color:var(--dim);
+  font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:9px;
+  cursor:pointer;transition:.15s;white-space:nowrap}
+.b:hover{border-color:#3A4A3F;color:var(--text)}
+.b.gold{background:var(--gold-soft);border-color:rgba(227,178,60,.45);color:var(--gold)}
+.b.sm{font-size:11.5px;padding:5px 10px}
+
+.ks{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:18px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 16px;position:relative;overflow:hidden}
+.k::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.k.g::after{background:var(--green)}.k.b::after{background:var(--blue)}
+.k.r::after{background:var(--danger)}
+.k .r{font-size:9.5px;font-weight:750;letter-spacing:.9px;text-transform:uppercase;color:var(--faint)}
+.k .v{font-size:20px;font-weight:700;letter-spacing:-.6px;margin-top:4px;
+  font-variant-numeric:tabular-nums}
+.k .d{font-size:11px;color:var(--faint);margin-top:2px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  margin-bottom:16px;overflow:hidden}
+.card>.hd{padding:14px 18px;border-bottom:1px solid var(--line-soft);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card>.hd h3{font-size:14px;font-weight:700}
+.card>.hd .lg{font-size:11.5px;color:var(--faint)}
+.tb{width:100%;border-collapse:collapse;font-size:12.8px}
+.tb th{text-align:left;font-size:9.5px;font-weight:750;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--faint);padding:10px 12px 9px;
+  border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card)}
+.tb td{padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.tb tbody tr:hover{background:rgba(255,255,255,.02)}
+.tb td.n,.tb th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tb tfoot td{border-top:1px solid var(--line);font-weight:700;padding-top:11px}
+.tb tr.cli{cursor:pointer;user-select:none}
+.tb tr.cli:hover{background:rgba(227,178,60,.05)}
+.tb tr.sub{background:rgba(0,0,0,.16)}
+.tb tr.sub td{padding:7px 12px;font-size:12.2px;color:var(--dim)}
+.seta{display:inline-block;width:13px;color:var(--faint);transition:.15s;font-size:10px}
+.seta.ab{transform:rotate(90deg);color:var(--gold)}
+
+input.num{background:var(--card-hi);border:1px solid var(--line);border-radius:7px;
+  color:var(--text);font-family:inherit;font-size:12.6px;font-weight:600;text-align:right;
+  padding:5px 8px;width:88px;font-variant-numeric:tabular-nums}
+input.num:focus{outline:none;border-color:var(--gold);background:var(--gold-soft)}
+input.num.alt{border-color:var(--gold);color:var(--gold)}
+input.num:disabled{opacity:.4;cursor:not-allowed}
+input.num.salvando{border-color:var(--blue);color:var(--blue)}
+input.num.salvo{border-color:var(--green)}
+.x{background:none;border:none;color:var(--faint);cursor:pointer;font-size:15px;
+  padding:2px 6px;border-radius:5px;font-family:inherit;line-height:1}
+.x:hover{color:var(--danger);background:var(--danger-soft)}
+
+.pill{display:inline-block;font-size:9.5px;font-weight:750;padding:2px 7px;border-radius:5px;
+  white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.mid{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--danger-soft);color:var(--danger)}
+.pill.inf{background:var(--blue-soft);color:var(--blue)}
+.pill.neu{background:rgba(255,255,255,.05);color:var(--dim)}
+.delta{font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.delta.p{color:var(--green)}.delta.n{color:var(--danger)}.delta.z{color:var(--faint)}
+.safra-mes{display:inline-flex;gap:2px;vertical-align:middle}
+.safra-mes i{width:13px;height:13px;border-radius:2px;background:var(--line);
+  font-style:normal;font-size:7.5px;line-height:13px;text-align:center;color:var(--faint)}
+.safra-mes i.on{background:var(--gold);color:#1A1408;font-weight:800}
+
+.aviso{background:var(--warn-soft);border:1px solid rgba(217,162,67,.32);border-radius:11px;
+  padding:12px 16px;font-size:12.4px;line-height:1.6;color:#E8CFA0;margin-bottom:14px}
+.aviso b{color:var(--warn)}
+.aviso.ok{background:var(--green-soft);border-color:rgba(70,164,107,.32);color:#B7DCC4}
+.aviso.ok b{color:var(--green)}
+.aviso.inf{background:var(--blue-soft);border-color:rgba(108,155,245,.32);color:#BBD0F8}
+.aviso.inf b{color:var(--blue)}
+.aviso.lock{background:var(--danger-soft);border-color:rgba(224,96,74,.32);color:#F0B5A8}
+.aviso.lock b{color:var(--danger)}
+
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--faint);
+  font-family:inherit;font-size:13px;font-weight:600;padding:10px 14px;cursor:pointer;
+  white-space:nowrap;transition:.15s}
+.tabs button:hover{color:var(--dim)}
+.tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+.modal{position:fixed;inset:0;background:rgba(6,10,8,.82);display:flex;align-items:center;
+  justify-content:center;z-index:100;padding:20px}
+.modal .caixa{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  width:100%;max-width:760px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.modal .hd{padding:16px 20px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center}
+.modal .busca{padding:12px 20px;border-bottom:1px solid var(--line-soft)}
+.modal .busca input{width:100%;background:var(--card-hi);border:1px solid var(--line);
+  border-radius:9px;color:var(--text);font-family:inherit;font-size:13.5px;padding:10px 13px}
+.modal .busca input:focus{outline:none;border-color:var(--gold)}
+.modal .lista{overflow:auto;flex:1}
+.modal .item{padding:10px 20px;border-bottom:1px solid var(--line-soft);cursor:pointer;
+  display:flex;justify-content:space-between;gap:12px;align-items:center}
+.modal .item:hover{background:rgba(227,178,60,.07)}
+.modal .item .nm{font-size:12.8px}
+.modal .item .meta{font-size:10.5px;color:var(--faint);margin-top:1px}
+.modal .item .dir{text-align:right;font-size:11px;color:var(--dim);white-space:nowrap}
+
+.carregando{padding:60px 20px;text-align:center;color:var(--faint);font-size:13px}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--faint);font-size:11.2px;line-height:1.8}
+@media(max-width:1000px){.ks{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.wrap{padding:18px 14px 80px}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="entrada" class="login"><div class="box">
+  <div class="marca">Cultiva +</div>
+  <h1>Planejamento 2027</h1>
+  <div class="s">Entre com o e-mail e a senha que você recebeu.</div>
+  <div id="erroLogin" class="erro" hidden></div>
+  <div class="campo"><label>E-mail</label>
+    <input id="email" type="email" autocomplete="username" placeholder="nome@cultivamais.agr.br"></div>
+  <div class="campo"><label>Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+  <button class="bt" id="btEntrar">Entrar</button>
+  <div style="font-size:11.5px;color:var(--faint);margin-top:18px;line-height:1.6">
+    Esqueceu a senha? Peça ao gestor para redefinir — o envio automático de e-mail
+    ainda não está configurado.
+  </div>
+</div></div>
+
+<!-- ============ TROCAR SENHA (primeiro acesso) ============ -->
+<div id="trocar" class="login" hidden><div class="box">
+  <div class="marca">Cultiva +</div>
+  <h1>Crie sua senha</h1>
+  <div class="s">Sua senha atual é provisória. Escolha uma que só você saiba.</div>
+  <div id="erroTroca" class="erro" hidden></div>
+  <div class="campo"><label>Nova senha</label>
+    <input id="novaSenha" type="password" autocomplete="new-password"
+           placeholder="mínimo 8 caracteres"></div>
+  <div class="campo"><label>Repita a nova senha</label>
+    <input id="novaSenha2" type="password" autocomplete="new-password"
+           placeholder="digite de novo"></div>
+  <button class="bt" id="btTrocar">Salvar e entrar</button>
+  <div style="font-size:11.5px;color:var(--faint);margin-top:16px;line-height:1.6">
+    Use pelo menos 8 caracteres. Evite a mesma senha do e-mail.
+  </div>
+</div></div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="wrap" hidden>
+  <div class="topo">
+    <div>
+      <h1>Planejamento 2027</h1>
+      <div class="quem" id="quem"></div>
+    </div>
+    <div class="acoes">
+      <button class="b" id="btExport">Exportar CSV</button>
+      <button class="b" id="btTrocarSenha">Trocar senha</button>
+      <button class="b" id="btSair">Sair</button>
+    </div>
+  </div>
+
+  <div id="faixaStatus"></div>
+  <div class="ks" id="kpis"></div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="carteira" class="on">Carteira</button>
+    <button data-t="resumo" id="tabResumo" hidden>Resumo</button>
+    <button data-t="safra">Calendário de safra</button>
+    <button data-t="historico" id="tabHist" hidden>Alterações</button>
+  </div>
+
+  <section id="t-carteira">
+    <div id="avisoEdit"></div>
+    <div class="card">
+      <div class="hd"><h3 id="titCarteira">Carteira</h3>
+        <div class="lg">Clique no cliente para abrir os produtos</div></div>
+      <div style="overflow-x:auto"><table class="tb" id="tbCarteira"></table></div>
+    </div>
+  </section>
+
+  <section id="t-resumo" hidden>
+    <div class="card"><div class="hd"><h3>Por consultor</h3>
+      <div class="lg">consolidado · o que cada carteira está planejando</div></div>
+      <div style="overflow-x:auto"><table class="tb" id="tbCons"></table></div></div>
+    <div class="card"><div class="hd"><h3>Por classe de produto</h3>
+      <div class="lg">volume e valor planejados</div></div>
+      <div style="overflow-x:auto"><table class="tb" id="tbClasse"></table></div></div>
+    <div class="card" id="cardAprovar" style="padding:18px 20px">
+      <h3 style="font-size:14px;margin-bottom:8px">Fechamento do plano</h3>
+      <div id="statusTexto" style="font-size:12.8px;color:var(--dim);margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="acoesStatus"></div>
+    </div>
+  </section>
+
+  <section id="t-safra" hidden>
+    <div class="aviso"><b>A cultura é o sinalizador.</b> Cada barra é o volume faturado
+      em 2026 naquele mês — quando o produto precisa estar disponível.</div>
+    <div class="card"><div class="hd"><h3>Volume por cultura e mês</h3>
+      <div class="lg">embalagens faturadas · 2026</div></div>
+      <div style="height:300px;padding:14px 8px 6px"><canvas id="gSafra"></canvas></div></div>
+    <div class="card"><div class="hd"><h3>Quando cada cultura sai</h3>
+      <div class="lg">meses com 10% ou mais do volume</div></div>
+      <div style="overflow-x:auto"><table class="tb" id="tbSafra"></table></div></div>
+  </section>
+
+  <section id="t-historico" hidden>
+    <div class="aviso inf"><b>Quem mudou o quê.</b> Cada alteração de volume é gravada
+      pelo banco, com autor e horário. A liderança vê todas; o consultor vê a própria carteira.</div>
+    <div class="card"><div class="hd"><h3>Últimas alterações</h3>
+      <div class="lg">auditoria do banco</div></div>
+      <div style="overflow-x:auto"><table class="tb" id="tbHist"></table></div></div>
+  </section>
+
+  <footer>
+    Cultiva + · Planejamento 2027 por volume. Os dados ficam no banco da empresa;
+    cada consultor acessa somente a própria carteira.
+  </footer>
+</div>
+
+<div id="modal" class="modal" hidden><div class="caixa">
+  <div class="hd"><div><h3>Incluir produto</h3>
+    <div style="font-size:11.5px;color:var(--faint)" id="modalCliente"></div></div>
+    <button class="x" id="modalFechar" style="font-size:20px">×</button></div>
+  <div class="busca"><input id="modalBusca" placeholder="Buscar produto, fornecedor ou cultura…"></div>
+  <div class="lista" id="modalLista"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const SUPA_URL = "https://jooqvuqqiozdpakolmnr.supabase.co";
+const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impvb3F2dXFxaW96ZHBha29sbW5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NjI1NTYsImV4cCI6MjExMzAzODU1Nn0.z5L-FZCwM3P6ktnmoMqtdrDP1iFSs4HQFKqsEHL5PwE";
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+const brl = v => 'R$ ' + Math.abs(v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const num = v => (v||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const pct = (v,d=1) => v==null?'—':v.toLocaleString('pt-BR',
+  {minimumFractionDigits:d, maximumFractionDigits:d})+'%';
+const MES3 = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+let EU = null;          // registro do consultor logado
+let LIDER = false;
+let PLANO = {status:'aberto'};
+let CLIENTES = [];      // clientes da carteira (ou todos, se lideranca)
+let ITENS = [];         // linha de v_plano_valor
+let CATALOGO = [];
+let HIST = [];
+const Abertos = new Set();
+const Alterados = new Set();
+let gS = null;          // grafico de safra (declarado antes do uso)
+
+/* ---------------- login ---------------- */
+async function entrar(){
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+  const bt = document.getElementById('btEntrar');
+  const err = document.getElementById('erroLogin');
+  err.hidden = true;
+  if (!email || !senha){ mostrarErro('Preencha e-mail e senha.'); return; }
+  bt.disabled = true; bt.textContent = 'Entrando…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: senha });
+  bt.disabled = false; bt.textContent = 'Entrar';
+  if (error){
+    mostrarErro(error.message === 'Invalid login credentials'
+      ? 'E-mail ou senha incorretos.' : error.message);
+    return;
+  }
+  await iniciar(data.user);
+}
+function mostrarErro(msg){
+  const e = document.getElementById('erroLogin');
+  e.textContent = msg; e.hidden = false;
+}
+document.getElementById('btEntrar').onclick = entrar;
+document.getElementById('senha').onkeydown = e => { if (e.key === 'Enter') entrar(); };
+document.getElementById('sair').onclick = sair;
+
+async function sair(){
+  await sb.auth.signOut();
+  document.getElementById('app').hidden = true;
+  document.getElementById('entrada').hidden = false;
+  document.getElementById('senha').value = '';
+}
+
+/* ---------------- troca de senha ----------------
+   A senha provisoria viaja por WhatsApp, entao precisa ter vida curta: no
+   primeiro acesso o app pede para o consultor criar a dele. */
+function pedeTroca(user){
+  const meta = (user.user_metadata || {});
+  return meta.trocar_senha === true;
+}
+
+function abreTroca(){
+  document.getElementById('entrada').hidden = true;
+  document.getElementById('app').hidden = true;
+  document.getElementById('trocar').hidden = false;
+  document.getElementById('novaSenha').value = '';
+  document.getElementById('novaSenha2').value = '';
+  document.getElementById('erroTroca').hidden = true;
+  document.getElementById('novaSenha').focus();
+}
+
+async function salvarNovaSenha(){
+  const a = document.getElementById('novaSenha').value;
+  const b = document.getElementById('novaSenha2').value;
+  const err = document.getElementById('erroTroca');
+  err.hidden = true;
+  if (a.length < 8){ err.textContent = 'A senha precisa ter pelo menos 8 caracteres.';
+    err.hidden = false; return; }
+  if (a !== b){ err.textContent = 'As duas senhas não são iguais.'; err.hidden = false; return; }
+  const bt = document.getElementById('btTrocar');
+  bt.disabled = true; bt.textContent = 'Salvando…';
+  const { error } = await sb.auth.updateUser({ password: a,
+    data: { trocar_senha: false } });
+  bt.disabled = false; bt.textContent = 'Salvar e entrar';
+  if (error){ err.textContent = error.message; err.hidden = false; return; }
+  document.getElementById('trocar').hidden = true;
+  const { data } = await sb.auth.getUser();
+  await iniciar(data.user);
+}
+
+document.getElementById('btTrocar').onclick = salvarNovaSenha;
+document.getElementById('novaSenha2').onkeydown = e => { if (e.key === 'Enter') salvarNovaSenha(); };
+document.getElementById('btTrocarSenha').onclick = abreTroca;
+
+/* ---------------- carga ----------------
+   ⚠️ A API do Supabase devolve no maximo 1000 linhas por requisicao (limite do
+   PostgREST). O plano tem 1960 itens: sem paginar, o app lia metade e mostrava
+   R$ 41,9 mi em vez de R$ 43,0 mi. Esta funcao busca em blocos até acabar. */
+async function buscarTudo(tabela, colunas='*', ordem='id'){
+  const TAM = 1000;
+  let out = [], de = 0;
+  for (;;){
+    const { data, error } = await sb.from(tabela).select(colunas)
+      .order(ordem).range(de, de + TAM - 1);
+    if (error) throw error;
+    out = out.concat(data || []);
+    if (!data || data.length < TAM) break;
+    de += TAM;
+    if (de > 50000) break;   // trava de seguranca
+  }
+  return out;
+}
+
+/* ---------------- carga ---------------- */
+async function iniciar(user){
+  const { data: cons, error } = await sb.from('consultores')
+    .select('id,nome,email,papel').eq('user_id', user.id).maybeSingle();
+  if (error || !cons){
+    await sb.auth.signOut();
+    mostrarErro('Este login não está vinculado a um consultor. Fale com o gestor.');
+    return;
+  }
+  EU = cons;
+  LIDER = ['lideranca','admin'].includes(cons.papel);
+
+  // primeiro acesso: pede para criar a senha antes de mostrar o app
+  if (pedeTroca(user)){ abreTroca(); return; }
+
+  document.getElementById('entrada').hidden = true;
+  document.getElementById('app').hidden = false;
+  document.getElementById('quem').innerHTML = LIDER
+    ? `<b>${curto(EU.nome)}</b> · liderança · vê todas as carteiras`
+    : `<b>${curto(EU.nome)}</b> · consultor(a)`;
+  document.getElementById('tabResumo').hidden = !LIDER;
+  document.getElementById('tabHist').hidden = !LIDER;
+  await carregar();
+}
+
+function curto(n){
+  return n.toLowerCase().split(' ').filter(w=>w.length>2)
+    .map(w=>w[0].toUpperCase()+w.slice(1)).slice(0,2).join(' ');
+}
+
+async function carregar(){
+  document.getElementById('tbCarteira').innerHTML =
+    '<tbody><tr><td class="carregando">Carregando…</td></tr></tbody>';
+
+  const [rStatus, cli, itens] = await Promise.all([
+    sb.from('plano_status').select('status,prazo,observacao').eq('id',1).maybeSingle(),
+    buscarTudo('clientes', 'id,codigo,nome,consultor_id', 'nome'),
+    buscarTudo('v_plano_valor', '*', 'id'),
+  ]);
+  if (rStatus.data) PLANO = rStatus.data;
+  CLIENTES = cli;
+  ITENS = itens;
+  HIST = [];
+
+  desenhaTudo();
+}
+
+/* ---------------- derivados ---------------- */
+function itensDoCliente(id){ return ITENS.filter(i => i.cliente_id === id); }
+function valorCliente(id){
+  return itensDoCliente(id).reduce((s,i) => s + Number(i.valor||0), 0);
+}
+function volumeCliente(id){
+  return itensDoCliente(id).reduce((s,i) => s + Number(i.volume||0), 0);
+}
+function travado(){ return ['aprovado','travado'].includes(PLANO.status); }
+function podeEditar(){ return !travado(); }
+
+/* ---------------- tela ---------------- */
+function desenhaTudo(){
+  desenhaStatus(); desenhaKpis(); desenhaCarteira();
+  if (LIDER){ desenhaCons(); desenhaClasse(); carregaHistorico(); }
+  desenhaSafra();
+}
+
+function desenhaStatus(){
+  const f = document.getElementById('faixaStatus');
+  if (travado()){
+    f.innerHTML = `<div class="aviso lock"><b>Plano ${PLANO.status === 'travado' ? 'travado' : 'aprovado'}.</b>
+      ${LIDER ? 'Para liberar edição, use “Reabrir” na aba Resumo.'
+              : 'Sua carteira está em somente leitura. Fale com a liderança se precisar corrigir algo.'}</div>`;
+  } else if (PLANO.status === 'em_revisao'){
+    f.innerHTML = `<div class="aviso"><b>Em revisão.</b> A liderança está avaliando o plano;
+      você ainda pode ajustar.</div>`;
+  } else {
+    f.innerHTML = '';
+  }
+}
+
+function desenhaKpis(){
+  const ids = CLIENTES.map(c => c.id);
+  const meus = ITENS.filter(i => ids.includes(i.cliente_id));
+  const vol = meus.reduce((s,i)=>s+Number(i.volume||0),0);
+  const val = meus.reduce((s,i)=>s+Number(i.valor||0),0);
+  const fat = meus.reduce((s,i)=>s+Number(i.val_2026||0),0);
+  const v26 = meus.reduce((s,i)=>s+Number(i.vol_2026||0),0);
+  const cr = fat ? (val/fat-1)*100 : 0;
+  const meta = 43000000;
+  const myMeta = LIDER ? meta : meus.reduce((s,i)=>s+Number(i.valor||0),0);
+  const falta = LIDER ? meta - val : 0;
+  document.getElementById('kpis').innerHTML = `
+    <div class="k r"><div class="r">Faturado 2026</div><div class="v">${brl(fat)}</div>
+      <div class="d">${CLIENTES.length} clientes</div></div>
+    <div class="k"><div class="r">Volume 2026</div><div class="v">${num(v26)}</div>
+      <div class="d">embalagens</div></div>
+    <div class="k"><div class="r">Volume 2027</div><div class="v">${num(vol)}</div>
+      <div class="d">${v26?((vol/v26-1)*100>=0?'+':'')+pct((vol/v26-1)*100):'—'} vs 2026</div></div>
+    <div class="k g"><div class="r">Valor 2027</div><div class="v">${brl(val)}</div>
+      <div class="d"><span class="delta ${cr>=0?'p':'n'}">${cr>=0?'+':''}${pct(cr)}</span> vs 2026</div></div>
+    <div class="k b"><div class="r">${LIDER?'Meta da empresa':'Meu plano'}</div>
+      <div class="v">${brl(LIDER?meta:myMeta)}</div>
+      <div class="d">${LIDER?(Math.abs(falta)<1000?'atingida':'falta '+brl(falta)):'editável abaixo'}</div></div>`;
+}
+
+function mesPill(meses){
+  const on = new Set(meses || []);
+  return '<span class="safra-mes">' + MES3.map((m,i)=>
+    `<i class="${on.has(i+1)?'on':''}">${m[0]}</i>`).join('') + '</span>';
+}
+
+function desenhaCarteira(){
+  const tb = document.getElementById('tbCarteira');
+  const edit = podeEditar();
+  document.getElementById('avisoEdit').innerHTML = edit
+    ? `<div class="aviso inf"><b>Planeje por volume.</b> Altere a coluna <b>Qtd 2027</b> —
+       o valor é calculado pelo preço unitário. <b>+ produto</b> inclui no portfólio,
+       <b>×</b> exclui do plano. Cada alteração é salva no banco na hora.</div>`
+    : '';
+
+  // agrupa por consultor quando e lideranca
+  const porCons = {};
+  for (const c of CLIENTES){
+    const k = c.consultor_id;
+    (porCons[k] = porCons[k] || []).push(c);
+  }
+
+  let html = '', tV = 0, tF = 0, tQ = 0, tQ26 = 0;
+  for (const [cid, clis] of Object.entries(porCons)){
+    if (LIDER){
+      const nome = (ITENS.find(i => i.consultor_id == cid) || {}).consultor_nome || '—';
+      html += `<tr style="background:rgba(227,178,60,.06)"><td colspan="6"
+        style="font-weight:750;color:var(--gold);font-size:13px">${curto(nome)}
+        <span style="color:var(--faint);font-weight:500;font-size:11px"> ·
+        ${clis.length} clientes</span></td></tr>`;
+    }
+    for (const c of clis){
+      const its = itensDoCliente(c.id);
+      const v = valorCliente(c.id), q = volumeCliente(c.id);
+      const f26 = its.reduce((s,i)=>s+Number(i.val_2026||0),0);
+      const q26 = its.reduce((s,i)=>s+Number(i.vol_2026||0),0);
+      tV += v; tF += f26; tQ += q; tQ26 += q26;
+      const ab = Abertos.has(c.id);
+      const d = f26 ? (v/f26-1)*100 : null;
+      html += `<tr class="cli" data-cli="${c.id}">
+        <td><span class="seta ${ab?'ab':''}">▶</span>
+          <b style="font-weight:600">${c.nome}</b>
+          <span style="color:var(--faint);font-size:10.5px;margin-left:5px">${c.codigo}</span></td>
+        <td class="n" style="color:var(--faint)">${q26?num(q26):'—'}</td>
+        <td class="n"><b>${num(q)}</b></td>
+        <td class="n" style="color:var(--faint)">${brl(f26)}</td>
+        <td class="n"><b>${brl(v)}</b></td>
+        <td class="n"><span class="delta ${d==null?'z':(d>=0?'p':'n')}">
+          ${d==null?'—':(d>=0?'+':'')+pct(d)}</span>
+          ${edit?`<button class="b sm" data-add="${c.id}" style="margin-left:6px">+</button>`:''}</td>
+      </tr>`;
+      if (ab){
+        for (const i of its){
+          const qv = Number(i.volume||0);
+          const dq = i.vol_2026 ? (qv/i.vol_2026-1)*100 : null;
+          html += `<tr class="sub">
+            <td style="padding-left:34px">${i.produto_nome.replace(/ - REV\d+$/,'')}
+              <div style="font-size:10.5px;color:var(--faint)">
+                ${i.fornecedor||'—'} · ${i.cultura||'s/ cultura'} · ${i.grupo||'—'}</div>
+              <div style="margin-top:3px">${mesPill(i.meses_2026)}</div></td>
+            <td class="n">${i.vol_2026?num(i.vol_2026):'—'}</td>
+            <td class="n">${edit
+              ? `<input class="num" data-item="${i.id}" value="${qv.toFixed(1)}">`
+              : num(qv)}</td>
+            <td class="n">${brl(i.preco_unit)}</td>
+            <td class="n">${brl(i.valor)}</td>
+            <td class="n"><span class="delta ${dq==null?'z':(dq>=0?'p':'n')}">
+              ${dq==null?'—':(dq>=0?'+':'')+pct(dq,0)}</span></td>
+          </tr>`;
+        }
+        if (!its.length){
+          html += `<tr class="sub"><td colspan="6" style="color:var(--faint)">
+            Nenhum produto no plano — use + para incluir.</td></tr>`;
+        }
+      }
+    }
+  }
+  const dt = tF ? (tV/tF-1)*100 : 0;
+  tb.innerHTML = `<thead><tr><th>Cliente / produto · safra</th>
+    <th class="n">Qtd 2026</th><th class="n">Qtd 2027</th>
+    <th class="n">Fat 2026</th><th class="n">Valor 2027</th><th class="n">Δ</th></tr></thead>
+    <tbody>${html}</tbody>
+    <tfoot><tr><td>Total</td><td class="n">${num(tQ26)}</td><td class="n">${num(tQ)}</td>
+      <td class="n">${brl(tF)}</td><td class="n">${brl(tV)}</td>
+      <td class="n"><span class="delta ${dt>=0?'p':'n'}">${dt>=0?'+':''}${pct(dt)}</span></td>
+    </tr></tfoot>`;
+
+  tb.querySelectorAll('tr.cli').forEach(tr=>{
+    tr.onclick = e=>{
+      if (e.target.tagName === 'BUTTON') return;
+      const k = Number(tr.dataset.cli);
+      Abertos.has(k) ? Abertos.delete(k) : Abertos.add(k);
+      desenhaCarteira();
+    };
+  });
+  tb.querySelectorAll('[data-add]').forEach(b=>{
+    b.onclick = e=>{ e.stopPropagation(); abreModal(Number(b.dataset.add)); };
+  });
+  tb.querySelectorAll('[data-item]').forEach(inp=>{
+    inp.onclick = e=>e.stopPropagation();
+    inp.onchange = ()=> salvarItem(inp);
+  });
+}
+
+/* ---------------- gravar ---------------- */
+async function salvarItem(inp){
+  const id = Number(inp.dataset.item);
+  const v = Number(String(inp.value).replace(',','.').replace(/[^\d.-]/g,'')) || 0;
+  const antes = inp.value;
+  inp.classList.add('salvando');
+  const { error } = await sb.from('plano_itens').update({ volume: v }).eq('id', id);
+  inp.classList.remove('salvando');
+  if (error){
+    inp.classList.add('alt');
+    alert('Não foi possível salvar: ' + error.message);
+    return;
+  }
+  inp.classList.add('salvo');
+  setTimeout(()=>inp.classList.remove('salvo'), 900);
+  Alterados.add(id);
+  // atualiza a linha em memoria (o valor vem do preco x volume)
+  const it = ITENS.find(i => i.id === id);
+  if (it){ it.volume = v; it.valor = +(v * Number(it.preco_unit||0)).toFixed(2); }
+  desenhaKpis(); desenhaCarteira();
+  if (LIDER){ desenhaCons(); desenhaClasse(); }
+}
+
+/* ---------------- incluir produto ---------------- */
+let modalClienteId = null;
+async function abreModal(cliId){
+  modalClienteId = cliId;
+  const c = CLIENTES.find(x => x.id === cliId);
+  document.getElementById('modalCliente').textContent = c.nome + ' ' + c.codigo;
+  document.getElementById('modal').hidden = false;
+  document.getElementById('modalBusca').value = '';
+  document.getElementById('modalLista').innerHTML =
+    '<div class="carregando">Carregando catálogo…</div>';
+  if (!CATALOGO.length){
+    CATALOGO = await buscarTudo('v_catalogo', '*', 'volume_total');
+    CATALOGO.reverse();      // a view ordena crescente; o maior primeiro
+  }
+  renderModal('');
+  document.getElementById('modalBusca').focus();
+}
+document.getElementById('modalFechar').onclick = ()=>
+  document.getElementById('modal').hidden = true;
+document.getElementById('modal').onclick = e=>{
+  if (e.target.id === 'modal') e.target.hidden = true;
+};
+document.getElementById('modalBusca').oninput = e=> renderModal(e.target.value);
+
+function renderModal(termo){
+  const jaTem = new Set(itensDoCliente(modalClienteId).map(i => i.produto_id));
+  const t = termo.toLowerCase();
+  const lista = CATALOGO.filter(x => !jaTem.has(x.produto_id))
+    .filter(x => !t || (x.nome+' '+x.fornecedor+' '+x.cultura+' '+x.grupo).toLowerCase().includes(t))
+    .slice(0, 80);
+  document.getElementById('modalLista').innerHTML = lista.length ? lista.map(x=>`
+    <div class="item" data-p="${x.produto_id}">
+      <div><div class="nm">${x.nome.replace(/ - REV\d+$/,'')}</div>
+        <div class="meta">${x.fornecedor||'—'} · ${x.cultura||'s/ cultura'} · ${x.grupo||'—'}</div></div>
+      <div class="dir">${brl(x.preco_medio)}/un
+        <div style="font-size:10px;color:var(--faint)">média ${num(x.volume_medio)} un
+        em ${x.n_clientes} cliente${x.n_clientes!=1?'s':''}</div></div>
+    </div>`).join('')
+    : '<div class="carregando">Nenhum produto encontrado</div>';
+  document.querySelectorAll('#modalLista .item').forEach(el=>{
+    el.onclick = ()=> incluir(Number(el.dataset.p));
+  });
+}
+
+async function incluir(produtoId){
+  const cat = CATALOGO.find(x => x.produto_id === produtoId);
+  const sug = Math.max(1, Math.round(Number(cat.volume_medio || 0) * 0.30));
+  const { error } = await sb.from('plano_itens').insert({
+    cliente_id: modalClienteId, produto_id: produtoId,
+    volume: sug, situacao: 'incluido',
+  });
+  document.getElementById('modal').hidden = true;
+  if (error){ alert('Não foi possível incluir: ' + error.message); return; }
+  Abertos.add(modalClienteId);
+  await recarregarItens();
+}
+
+async function recarregarItens(){
+  ITENS = await buscarTudo('v_plano_valor', '*', 'id');
+  desenhaTudo();
+}
+
+/* ---------------- consolidado (lideranca) ---------------- */
+function desenhaCons(){
+  const porCons = {};
+  for (const i of ITENS){
+    const k = i.consultor_id;
+    porCons[k] = porCons[k] || {nome:i.consultor_nome, v:0, q:0, f:0, cli:new Set()};
+    porCons[k].v += Number(i.valor||0);
+    porCons[k].q += Number(i.volume||0);
+    porCons[k].f += Number(i.val_2026||0);
+    porCons[k].cli.add(i.cliente_id);
+  }
+  const tot = Object.values(porCons).reduce((s,x)=>s+x.v,0) || 1;
+  const rows = Object.entries(porCons).sort((a,b)=>b[1].v-a[1].v);
+  let html = '';
+  for (const [k,x] of rows){
+    const d = x.f ? (x.v/x.f-1)*100 : null;
+    html += `<tr><td>${curto(x.nome)}</td><td class="n">${x.cli.size}</td>
+      <td class="n">${num(x.q)}</td><td class="n" style="color:var(--faint)">${brl(x.f)}</td>
+      <td class="n"><b>${brl(x.v)}</b></td>
+      <td class="n"><span class="delta ${d==null?'z':(d>=0?'p':'n')}">
+        ${d==null?'—':(d>=0?'+':'')+pct(d)}</span></td>
+      <td class="n" style="color:var(--faint)">${pct(x.v/tot*100)}</td></tr>`;
+  }
+  const tV = Object.values(porCons).reduce((s,x)=>s+x.v,0);
+  const tQ = Object.values(porCons).reduce((s,x)=>s+x.q,0);
+  const tF = Object.values(porCons).reduce((s,x)=>s+x.f,0);
+  const dt = tF ? (tV/tF-1)*100 : 0;
+  document.getElementById('tbCons').innerHTML = `<thead><tr><th>Consultor</th>
+    <th class="n">Clientes</th><th class="n">Qtd 2027</th><th class="n">Fat 2026</th>
+    <th class="n">Valor 2027</th><th class="n">Δ</th><th class="n">% do total</th></tr></thead>
+    <tbody>${html}</tbody>
+    <tfoot><tr><td>Total</td><td class="n">${CLIENTES.length}</td><td class="n">${num(tQ)}</td>
+      <td class="n">${brl(tF)}</td><td class="n">${brl(tV)}</td>
+      <td class="n"><span class="delta ${dt>=0?'p':'n'}">${dt>=0?'+':''}${pct(dt)}</span></td>
+      <td class="n">100%</td></tr></tfoot>`;
+  desenhaAprovar(tV);
+}
+
+function desenhaAprovar(tV){
+  const st = PLANO.status;
+  const rot = {aberto:'Aberto para edição', em_revisao:'Em revisão',
+               aprovado:'Aprovado (travado)', travado:'Travado'};
+  document.getElementById('statusTexto').innerHTML =
+    `Status atual: <b style="color:var(--gold)">${rot[st]||st}</b> ·
+     plano consolidado: <b>${brl(tV)}</b> de R$ 43.000.000
+     (${pct(tV/43000000*100-100)}).`;
+  const acoes = [];
+  if (st === 'aberto')
+    acoes.push(['Marcar em revisão','em_revisao','']);
+  if (st === 'aberto' || st === 'em_revisao')
+    acoes.push(['Aprovar e travar','aprovado','gold']);
+  if (st !== 'aberto')
+    acoes.push(['Reabrir para edição','aberto','']);
+  document.getElementById('acoesStatus').innerHTML = acoes
+    .map(([t,v,c])=>`<button class="b ${c}" data-st="${v}">${t}</button>`).join('');
+  document.querySelectorAll('[data-st]').forEach(b=>{
+    b.onclick = async ()=>{
+      const novo = b.dataset.st;
+      if (!confirm(`Mudar o status do plano para "${rot[novo]}"?`)) return;
+      const { error } = await sb.from('plano_status')
+        .update({ status: novo, aprovado_em: novo === 'aprovado' ? new Date().toISOString() : null })
+        .eq('id', 1);
+      if (error){ alert('Não foi possível mudar: ' + error.message); return; }
+      PLANO.status = novo;
+      desenhaTudo();
+    };
+  });
+}
+
+function desenhaClasse(){
+  const m = {};
+  for (const i of ITENS){
+    const k = i.classe || 'Outros';
+    m[k] = m[k] || {q:0, v:0};
+    m[k].q += Number(i.volume||0);
+    m[k].v += Number(i.valor||0);
+  }
+  const ord = Object.entries(m).sort((a,b)=>b[1].v-a[1].v);
+  const tq = ord.reduce((s,x)=>s+x[1].q,0) || 1;
+  const tv = ord.reduce((s,x)=>s+x[1].v,0) || 1;
+  document.getElementById('tbClasse').innerHTML = `<thead><tr><th>Classe</th>
+    <th class="n">Qtd 2027</th><th class="n">% volume</th>
+    <th class="n">Valor 2027</th><th class="n">% valor</th><th class="n">Preço médio</th>
+    </tr></thead><tbody>${ord.map(([k,x])=>`<tr><td>${k}</td>
+      <td class="n">${num(x.q)}</td><td class="n">${pct(x.q/tq*100)}</td>
+      <td class="n">${brl(x.v)}</td><td class="n">${pct(x.v/tv*100)}</td>
+      <td class="n">${brl(x.q?x.v/x.q:0)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td class="n">${num(tq)}</td><td class="n">100%</td>
+      <td class="n">${brl(tv)}</td><td class="n">100%</td><td class="n">${brl(tq?tv/tq:0)}</td>
+    </tr></tfoot>`;
+}
+
+async function carregaHistorico(){
+  const { data } = await sb.from('plano_auditoria')
+    .select('quando,de,para,acao,quem,cliente_id,produto_id')
+    .order('quando',{ascending:false}).limit(100);
+  const rows = data || [];
+  if (!rows.length){
+    document.getElementById('tbHist').innerHTML =
+      '<tbody><tr><td class="carregando">Nenhuma alteração registrada ainda.</td></tr></tbody>';
+    return;
+  }
+  document.getElementById('tbHist').innerHTML = `<thead><tr><th>Quando</th>
+    <th>Ação</th><th class="n">De</th><th class="n">Para</th><th>Por</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td style="color:var(--faint);font-size:11.5px">
+      ${new Date(r.quando).toLocaleString('pt-BR')}</td>
+      <td><span class="pill ${r.acao==='insert'?'inf':(r.acao==='delete'?'bad':'mid')}">
+        ${r.acao}</span></td>
+      <td class="n">${r.de==null?'—':num(r.de)}</td>
+      <td class="n">${r.para==null?'—':num(r.para)}</td>
+      <td style="color:var(--faint);font-size:11.5px">${r.quem?r.quem.substring(0,8):'—'}</td>
+    </tr>`).join('')}</tbody>`;
+}
+
+function desenhaSafra(){
+  // calculado dos itens: volume 2026 por classe de cultura
+  const m = {};
+  for (const i of ITENS){
+    const cv = i.cultura || '(sem cultura)';
+    m[cv] = m[cv] || {};
+    for (const mes of (i.meses_2026 || [])){
+      m[cv][mes] = (m[cv][mes] || 0) + Number(i.vol_2026 || 0);
+    }
+  }
+  const dados = Object.entries(m)
+    .map(([k,v]) => ({cultura:k, meses:v, total:Object.values(v).reduce((a,b)=>a+b,0)}))
+    .filter(x => x.total > 0).sort((a,b)=>b.total-a.total).slice(0,8);
+  const cores = {'Soja':'#E0B23A','Milho':'#5AA65C','Milho Safrinha':'#33A093',
+    'Trigo':'#C98A3F','Feijão':'#C1533D','Café':'#8A6BC1','Pastagem':'#6C9BF5'};
+  if (gS) gS.destroy();
+  const el = document.getElementById('gSafra');
+  if (!el) return;
+  gS = new Chart(el, {
+    type:'bar',
+    data:{labels: MES3.map(x=>x), datasets: dados.map(s=>({
+      label: s.cultura, backgroundColor: cores[s.cultura] || '#8A8F87',
+      data: MES3.map((_,i)=>Math.round(s.meses[i+1]||0)), borderRadius:2,
+    }))},
+    options:{responsive:true, maintainAspectRatio:false,
+      scales:{x:{grid:{display:false}, ticks:{color:'#A7B0A4', font:{size:10}}},
+              y:{grid:{color:'rgba(255,255,255,.05)'},
+                 ticks:{color:'#6C766D', font:{size:10},
+                        callback:v=>v>=1000?(v/1000)+'k':v}}},
+      plugins:{legend:{position:'top', labels:{color:'#A7B0A4', font:{size:10},
+        boxWidth:9, boxHeight:9, usePointStyle:true, pointStyle:'circle'}},
+        tooltip:{backgroundColor:'#1D2721', borderColor:'#2A362E', borderWidth:1,
+          callbacks:{label:c=>c.dataset.label+': '+num(c.parsed.y)+' un'}}}}
+  });
+  document.getElementById('tbSafra').innerHTML = `<thead><tr><th>Cultura</th>
+    <th class="n">Volume 2026</th><th>Meses de compra</th><th class="n">Concentração</th>
+    </tr></thead><tbody>${dados.map(s=>{
+      const pico = Object.entries(s.meses).filter(([m,v])=>v/s.total>=0.10)
+        .map(([m])=>Number(m)).sort((a,b)=>a-b);
+      const max = Math.max(...Object.values(s.meses));
+      return `<tr><td>${s.cultura}</td><td class="n">${num(s.total)}</td>
+        <td>${pico.length?pico.map(m=>`<span class="pill inf" style="margin-right:3px">
+          ${MES3[m-1]}</span>`).join(''):'<span class="pill neu">espalhado</span>'}</td>
+        <td class="n"><span class="pill ${max/s.total>=0.5?'ok':'neu'}">
+          ${pct(max/s.total*100,0)} num mês</span></td></tr>`;
+    }).join('')}</tbody>`;
+}
+
+/* ---------------- abas e export ---------------- */
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    ['carteira','resumo','safra','historico'].forEach(t=>{
+      const el = document.getElementById('t-'+t);
+      if (el) el.hidden = t !== b.dataset.t;
+    });
+    if (b.dataset.t === 'safra') desenhaSafra();
+    if (b.dataset.t === 'historico' && LIDER) carregaHistorico();
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+});
+
+document.getElementById('btExport').onclick = ()=>{
+  const cab = ['Consultor','Cliente','Codigo','Produto','Fornecedor','Cultura','Grupo',
+    'Classe','Qtd 2025','Qtd 2026','Qtd 2027','Preco un.','Valor 2027'];
+  const esc = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const linhas = ITENS.map(i => [i.consultor_nome, i.cliente_nome, i.cliente_codigo,
+    i.produto_nome, i.fornecedor, i.cultura, i.grupo, i.classe,
+    i.vol_2025||0, i.vol_2026||0, i.volume, i.preco_unit, i.valor].map(esc).join(';'));
+  const csv = '\ufeff' + [cab.map(esc).join(';')].concat(linhas).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'planejamento-2027-' + (LIDER?'consolidado':curto(EU.nome).toLowerCase()) + '.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+};
+
+/* ---------------- sessao existente ---------------- */
+(async ()=>{
+  const { data } = await sb.auth.getSession();
+  if (data && data.session && data.session.user) await iniciar(data.session.user);
+})();
+</script>
+</body>
+</html>
